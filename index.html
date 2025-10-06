@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Step up & Glow</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+      background: url('f114779c-cdc4-4dba-a58b-106cf3e710aa.jpeg') no-repeat center center fixed;
+      background-size: cover;
+      color: #061d0c;
+    }
+    header {
+      background: rgba(34, 34, 34, 0.8);
+      color: #fff;
+      text-align: center;
+      padding: 20px;
+      border-radius: 0 0 20px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    h1 { margin: 0; }
+    section { padding: 20px; }
+    #langBtn {
+      background: #ff0077;
+      color: #fff;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    .controls {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+    .controls input, .controls select {
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      font-size: 16px;
+      width: 200px;
+    }
+    .products {
+      display: flex;
+      gap: 20px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .product {
+      background: rgba(197, 36, 154, 0.9);
+      border-radius: 10px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+      padding: 15px;
+      width: 220px;
+      text-align: center;
+      transition: transform 0.2s;
+      cursor: pointer;
+    }
+    .product:hover { transform: scale(1.05); }
+    .product img {
+      max-width: 100%;
+      border-radius: 10px;
+      height: 160px;
+      object-fit: cover;
+    }
+    .old-price {
+      text-decoration: line-through;
+      color: #1c1a1a;
+      font-size: 14px;
+    }
+    .new-price {
+      color: #00ff7f;
+      font-size: 18px;
+      font-weight: bold;
+    }
+    .discount-badge {
+      background: #ff0000;
+      color: white;
+      padding: 3px 8px;
+      border-radius: 8px;
+      font-size: 13px;
+      margin-left: 6px;
+    }
+    .cart {
+      background: rgba(202, 27, 147, 0.95);
+      margin: 20px auto;
+      padding: 20px;
+      max-width: 600px;
+      border-radius: 10px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+    .remove-btn {
+      background: #dc3545;
+      color: #fff;
+      border: none;
+      border-radius: 4px;
+      padding: 3px 8px;
+      margin-left: 10px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    .remove-btn:hover { background: #c82333; }
+    .checkout-form {
+      margin-top: 20px;
+      background: rgba(249, 249, 249, 0.95);
+      padding: 15px;
+      border-radius: 8px;
+      border: 1px solid #ddd;
+    }
+    .checkout-form input, 
+    .checkout-form textarea,
+    .checkout-form select {
+      width: 100%;
+      padding: 10px;
+      margin: 8px 0;
+      border: 1px solid #1e1b83;
+      border-radius: 6px;
+    }
+    .checkout-form button {
+      width: 100%;
+      padding: 12px;
+      background: #28a745;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    .checkout-form button:hover { background: #218838; }
+    footer {
+      background: rgba(152, 47, 47, 0.8);
+      color: #fff;
+      text-align: center;
+      padding: 20px;
+      margin-top: 20px;
+      border-radius: 20px 20px 0 0;
+    }
+    .modal {
+      display: none;
+      position: fixed;
+      z-index: 1000;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(204, 208, 212, 0.6);
+      justify-content: center;
+      align-items: center;
+      overflow-y: auto;
+    }
+    .modal-content {
+      background: #be1212;
+      padding: 20px;
+      border-radius: 10px;
+      width: 350px;
+      text-align: center;
+      position: relative;
+    }
+    .modal-content img {
+      max-width: 100%;
+      border-radius: 10px;
+      margin-bottom: 15px;
+    }
+    .close {
+      position: absolute;
+      top: 10px;
+      right: 15px;
+      font-size: 20px;
+      cursor: pointer;
+      color: #333;
+    }
+    .modal input, .modal select { width: 100px; padding: 8px; margin: 10px 0; text-align: center; }
+    .modal button {
+      padding: 10px 20px;
+      background: #1abe22;
+      color: #181616;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .modal button:hover { background: #23ae64; }
+    .price-box { margin: 10px 0; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1 id="title">Step up & Glow</h1>
+    <button id="langBtn">عربي</button>
+  </header>
+
+  <section>
+    <h2 id="productTitle" style="text-align:center;">Products</h2>
+
+    <div class="controls">
+      <input type="text" id="searchInput" placeholder="🔍 Search product..." onkeyup="filterProducts()">
+      <select id="sortSelect" onchange="sortProducts()">
+        <option value="default">Sort by</option>
+        <option value="asc">Price: Low → High</option>
+        <option value="desc">Price: High → Low</option>
+      </select>
+    </div>
+
+    <div class="products" id="productsContainer"></div>
+  </section>
+
+  <div class="cart">
+    <h2 id="cartTitle">🛒 Cart</h2>
+    <ul id="cartItems"></ul>
+    <p><b id="totalText">Total (without shipping):</b> <span id="total">0</span> EGP</p>
+
+    <div class="checkout-form">
+      <h3 id="infoTitle">Your Info</h3>
+      <input type="text" id="customerName" placeholder="👤 Name" required>
+      <input type="text" id="customerPhone" placeholder="📞 Phone number" required>
+      <textarea id="customerAddress" placeholder="🏠 Address" rows="3" required></textarea>
+
+      <label id="govLabel" for="governorate">Select Governorate (Shipping included):</label>
+      <select id="governorate" onchange="updateShipping()">
+         <option value="0">1 - Cairo - 0 EGP</option>
+        <option value="30">2 - Giza - 30 EGP</option>
+        <option value="35">3 - Alexandria - 35 EGP</option>
+        <option value="40">4 - Qalyubia - 40 EGP</option>
+        <option value="50">5 - Monufia - 50 EGP</option>
+        <option value="55">6 - Gharbia - 55 EGP</option>
+        <option value="60">7 - Kafr El Sheikh - 60 EGP</option>
+        <option value="65">8 - Dakahlia - 65 EGP</option>
+        <option value="70">9 - Sharqia - 70 EGP</option>
+        <option value="75">10 - Beheira - 75 EGP</option>
+        <option value="80">11 - Damietta - 80 EGP</option>
+        <option value="85">12 - Port Said - 85 EGP</option>
+        <option value="90">13 - Ismailia - 90 EGP</option>
+        <option value="95">14 - Suez - 95 EGP</option>
+        <option value="100">15 - Fayoum - 100 EGP</option>
+        <option value="110">16 - Beni Suef - 110 EGP</option>
+        <option value="120">17 - Minya - 120 EGP</option>
+        <option value="130">18 - Assiut - 130 EGP</option>
+        <option value="140">19 - Sohag - 140 EGP</option>
+        <option value="150">20 - Qena - 150 EGP</option>
+        <option value="160">21 - Luxor - 160 EGP</option>
+        <option value="170">22 - Aswan - 170 EGP</option>
+        <option value="180">23 - Red Sea - 180 EGP</option>
+        <option value="200">24 - Matrouh - 200 EGP</option>
+        <option value="210">25 - New Valley - 210 EGP</option>
+        <option value="220">26 - North Sinai - 220 EGP</option>
+        <option value="230">27 - South Sinai - 230 EGP</option>
+      </select>
+
+      <p><b id="shipCostText">Shipping Cost:</b> <span id="shippingCost">0</span> EGP</p>
+      <p><b id="totalShipText">Total with Shipping:</b> <span id="totalWithShipping">0</span> EGP</p>
+
+      <button id="confirmBtn" onclick="checkout()">Confirm Order</button>
+    </div>
+  </div>
+
+  <div class="modal" id="productModal">
+    <div class="modal-content">
+      <span class="close" onclick="closeModal()">&times;</span>
+      <h3 id="modalName"></h3>
+      <img id="modalImage" src="" alt="">
+      <p id="modalDesc"></p>
+      <div class="price-box">
+        <p><span class="old-price" id="oldPrice"></span> <span class="new-price" id="newPrice"></span></p>
+      </div>
+      <label id="sizeLabel">Size:</label>
+      <select id="modalSize" onchange="updateModalPrice()"></select>
+      <label id="qtyLabel">Amount:</label>
+      <input type="number" id="modalQty" value="1" min="1">
+      <button id="addBtn" onclick="addFromModal()">Add to Cart</button>
+    </div>
+  </div>
+
+  <footer>
+    <h2 id="contactTitle">Contact Us</h2>
+    <p>WhatsApp: 01094993024</p>
+    <p>Facebook: <a href="https://facebook.com" target="_blank" style="color:#fff;">Our Page</a></p>
+  </footer>
+
+  <script>
+    // --- Translation ---
+    let isArabic = false;
+    const translations = {
+      en: {
+        title: "Step up & Glow",
+        productTitle: "Products",
+        cartTitle: "🛒 Cart",
+        totalText: "Total (without shipping):",
+        infoTitle: "Your Info",
+        govLabel: "Select Governorate (Shipping included):",
+        shipCostText: "Shipping Cost:",
+        totalShipText: "Total with Shipping:",
+        confirmBtn: "Confirm Order",
+        qtyLabel: "Amount:",
+        addBtn: "Add to Cart",
+        contactTitle: "Contact Us",
+        search: "🔍 Search product...",
+        sortBy: "Sort by",
+        asc: "Price: Low → High",
+        desc: "Price: High → Low",
+        langBtn: "عربي",
+        sizeLabel: "Size:"
+      },
+      ar: {
+        title: "ستيب أب جلو",
+        productTitle: "المنتجات",
+        cartTitle: "🛒 السلة",
+        totalText: "الإجمالي (بدون الشحن):",
+        infoTitle: "بياناتك الشخصية",
+        govLabel: "اختر المحافظة (تشمل الشحن):",
+        shipCostText: "تكلفة الشحن:",
+        totalShipText: "الإجمالي مع الشحن:",
+        confirmBtn: "تأكيد الطلب",
+        qtyLabel: "الكمية:",
+        addBtn: "أضف للسلة",
+        contactTitle: "تواصل معنا",
+        search: "🔍 ابحث عن منتج...",
+        sortBy: "ترتيب حسب",
+        asc: "السعر: من الأقل للأعلى",
+        desc: "السعر: من الأعلى للأقل",
+        langBtn: "English",
+        sizeLabel: "المقاس:"
+      }
+    };
+
+    function t(key){ return translations[isArabic ? 'ar':'en'][key]; }
+
+    function applyTranslation() {
+      document.getElementById('title').textContent = t('title');
+      document.getElementById('productTitle').textContent = t('productTitle');
+      document.getElementById('cartTitle').textContent = t('cartTitle');
+      document.getElementById('totalText').textContent = t('totalText');
+      document.getElementById('infoTitle').textContent = t('infoTitle');
+      document.getElementById('govLabel').textContent = t('govLabel');
+      document.getElementById('shipCostText').textContent = t('shipCostText');
+      document.getElementById('totalShipText').textContent = t('totalShipText');
+      document.getElementById('confirmBtn').textContent = t('confirmBtn');
+      document.getElementById('qtyLabel').textContent = t('qtyLabel');
+      document.getElementById('addBtn').textContent = t('addBtn');
+      document.getElementById('contactTitle').textContent = t('contactTitle');
+      document.getElementById('sizeLabel').textContent = t('sizeLabel');
+      document.getElementById('searchInput').placeholder = t('search');
+      document.querySelector('#sortSelect option[value="default"]').textContent = t('sortBy');
+      document.querySelector('#sortSelect option[value="asc"]').textContent = t('asc');
+      document.querySelector('#sortSelect option[value="desc"]').textContent = t('desc');
+      document.getElementById('langBtn').textContent = t('langBtn');
+      document.body.dir = isArabic ? "rtl" : "ltr";
+    }
+
+    document.getElementById('langBtn').onclick = () => { isArabic = !isArabic; applyTranslation(); };
+    applyTranslation();
+
+    // --- Products Data ---
+    const products = [
+      {name:'Product 1', price:200, discount:20, image:'8aa1cabf-5772-46d9-a2bc-ee0317d5ce51.jpeg', desc:'High quality product'},
+      {name:'Product 2', price:250, discount:15, image:'629f3e96-6ff5-4414-a9ef-c04677bde99d.jpeg', desc:'Special design and great price'},
+      {name:'Product 3', price:300, discount:10, image:'d5e38946-2a4d-483f-9efb-0f0baa0a6ab3.jpeg', desc:'Excellent materials that last long'},
+      {name:'Product 4', price:350, discount:25, image:'IMG_20230205_210606_082.jpg', desc:'Suitable for all uses'},
+      {name:'Product 5', price:400, discount:40, image:'aabfa6ca-cea1-4861-ab2e-400d3925de95.jpeg', desc:'Best seller among customers'},
+      {name:'Product 6', price:450, discount:30, image:'9585e8eb-21e2-4eb8-a76c-1dbc5f6cbb2c.jpeg', desc:'Modern and elegant design'},
+      {name:'Product 7', price:500, discount:20, image:'d2f59a3a-e3dc-407f-990a-c04a34779f74.jpeg', desc:'Perfect as a gift'}
+    ];
+
+    let filteredProducts = [...products], cart=[], total=0, currentProduct={}, shippingCost=0;
+
+    function displayProducts(){
+      const container=document.getElementById("productsContainer");
+      container.innerHTML="";
+      filteredProducts.forEach(p=>{
+        const finalPrice=p.price-(p.price*p.discount/100);
+        const div=document.createElement("div");
+        div.className="product";
+        div.innerHTML=`<h3>${p.name}</h3><img src="${p.image}" alt="${p.name}">`+
+          (p.discount>0?`<p><span class='old-price'>${p.price} EGP</span> 
+            <span class='new-price'>${finalPrice} EGP</span> 
+            <span class='discount-badge'>-${p.discount}%</span></p>`:`<p><b>Price:</b> ${p.price} EGP</p>`);
+        div.onclick=()=>showDetails(p);
+        container.appendChild(div);
+      });
+    }
+
+    // --- Modal ---
+    function showDetails(product){
+      currentProduct = product;
+      document.getElementById("modalName").textContent = product.name;
+      document.getElementById("modalImage").src = product.image;
+      document.getElementById("modalQty").value = 1;
+
+      const sizeSelect = document.getElementById("modalSize");
+      sizeSelect.innerHTML = "";
+      const sizes = [{label:'S',factor:0.9},{label:'M',factor:1},{label:'L',factor:1.2}];
+      sizes.forEach(s=>{
+        const originalPrice = product.price * s.factor;
+        const discountedPrice = originalPrice - (originalPrice * product.discount / 100);
+        const opt = document.createElement("option");
+        opt.value = s.factor;
+        opt.dataset.original = originalPrice.toFixed(2);
+        opt.dataset.discounted = discountedPrice.toFixed(2);
+        opt.textContent = `${s.label} - ${discountedPrice.toFixed(2)} EGP`;
+        sizeSelect.appendChild(opt);
+      });
+
+      updateModalPrice();
+      document.getElementById("productModal").style.display = "flex";
+    }
+
+    function updateModalPrice(){
+      const select = document.getElementById("modalSize");
+      const selected = select.selectedOptions[0];
+      document.getElementById("oldPrice").textContent = selected.dataset.original + " EGP";
+      document.getElementById("newPrice").textContent = selected.dataset.discounted + " EGP";
+    }
+
+    function closeModal(){document.getElementById("productModal").style.display="none";}
+    function addFromModal(){
+      const select = document.getElementById("modalSize");
+      const selected = select.selectedOptions[0];
+      const price = parseFloat(selected.dataset.discounted);
+      const sizeLabel = selected.textContent.split(' - ')[0];
+      const qty = parseInt(document.getElementById("modalQty").value);
+      addToCart(currentProduct.name + " (" + sizeLabel + ")", price, qty);
+      closeModal();
+    }
+
+    function addToCart(name,price,qty){
+      const existing=cart.find(item=>item.name===name);
+      if(existing){existing.qty+=qty;} else {cart.push({name,price,qty});}
+      updateCart();
+    }
+
+    function updateCart(){
+      const ul=document.getElementById("cartItems"); ul.innerHTML="";
+      total=0;
+      cart.forEach(item=>{
+        const li=document.createElement("li");
+        li.innerHTML=`${item.name} - ${item.price.toFixed(2)} x ${item.qty} = ${(item.price*item.qty).toFixed(2)} EGP 
+          <button class="remove-btn" onclick="removeFromCart('${item.name}')">Remove</button>`;
+        ul.appendChild(li);
+        total+=item.price*item.qty;
+      });
+      document.getElementById("total").textContent=total.toFixed(2);
+      updateShipping();
+    }
+
+    function removeFromCart(name){cart=cart.filter(i=>i.name!==name);updateCart();}
+    function updateShipping(){
+      shippingCost=parseInt(document.getElementById("governorate").value);
+      document.getElementById("shippingCost").textContent=shippingCost;
+      document.getElementById("totalWithShipping").textContent=(total+shippingCost).toFixed(2);
+    }
+
+    function filterProducts(){
+      const query=document.getElementById("searchInput").value.toLowerCase();
+      filteredProducts=products.filter(p=>p.name.toLowerCase().includes(query));
+      displayProducts();
+    }
+
+    function sortProducts(){
+      const val=document.getElementById("sortSelect").value;
+      filteredProducts.sort((a,b)=>{
+        const pa=a.price-(a.price*a.discount/100), pb=b.price-(b.price*b.discount/100);
+        if(val==="asc") return pa-pb;
+        if(val==="desc") return pb-pa;
+        return 0;
+      });
+      displayProducts();
+    }
+
+   function checkout() {
+  if(cart.length === 0) {
+    alert(isArabic ? "سلتك فارغة!" : "Your cart is empty!");
+    return;
+  }
+
+  const name = document.getElementById("customerName").value.trim();
+  const phone = document.getElementById("customerPhone").value.trim();
+  const address = document.getElementById("customerAddress").value.trim();
+
+  if(!name || !phone || !address){
+    alert(isArabic ? "يرجى ملء جميع البيانات" : "Please fill all info");
+    return;
+  }
+
+  const totalWithShip = (total + shippingCost).toFixed(2);
+
+  // --- بناء رسالة واتساب حسب اللغة ---
+  let message = "";
+  if(isArabic){
+    message = `مرحبا، أريد تأكيد طلبي:\n\n`;
+    cart.forEach(item => {
+      message += `${item.name} - ${item.qty} × ${item.price.toFixed(2)} EGP\n`;
+    });
+    message += `\nالإجمالي مع الشحن: ${totalWithShip} EGP\n`;
+    message += `الاسم: ${name}\nالهاتف: ${phone}\nالعنوان: ${address}`;
+  } else {
+    message = `Hello, I want to confirm my order:\n\n`;
+    cart.forEach(item => {
+      message += `${item.name} - ${item.qty} × ${item.price.toFixed(2)} EGP\n`;
+    });
+    message += `\nTotal with shipping: ${totalWithShip} EGP\n`;
+    message += `Name: ${name}\nPhone: ${phone}\nAddress: ${address}`;
+  }
+
+  // --- فتح واتساب برابط ---
+  const encodedMessage = encodeURIComponent(message);
+  const whatsappNumber = "201094993024"; // رقمك بالصيغة الدولية بدون +
+  window.open(`https://wa.me/${whatsappNumber}?text=${encodedMessage}`, '_blank');
+
+  // --- مسح السلة ---
+  cart = [];
+  updateCart();
+  document.getElementById("customerName").value = "";
+  document.getElementById("customerPhone").value = "";
+  document.getElementById("customerAddress").value = "";
+}
+
+
+    displayProducts();
+  </script>
+</body>
+</html>
